@@ -149,181 +149,32 @@ const Counter = ({ value, decimals = 0, suffix = "" }: { value: number; decimals
   return <span>{displayValue}{suffix}</span>;
 };
 
-const WHATSAPP_LINK = "https://wa.me/5511961759438";
+const WHATSAPP_LINK = "https://wa.me/5511961759438?text=quero%20agendar%20minha%20demonstra%C3%A7%C3%A3o";
 const API_DOCS_LINK = "https://api.liberadoapp.com/docs";
 
-const HeroForm = () => {
-  const [formData, setFormData] = useState({
-    nome: '',
-    telefone: '',
-    email: '',
-    empresa: '',
-    volume: ''
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [emailError, setEmailError] = useState('');
-
-  const formatPhone = (value: string) => {
-    if (!value) return value;
-    const phoneNumber = value.replace(/[^\d]/g, '');
-    const phoneNumberLength = phoneNumber.length;
-    if (phoneNumberLength < 3) return phoneNumber;
-    if (phoneNumberLength < 7) {
-      return `(${phoneNumber.slice(0, 2)}) ${phoneNumber.slice(2)}`;
-    }
-    if (phoneNumberLength < 11) {
-      return `(${phoneNumber.slice(0, 2)}) ${phoneNumber.slice(2, 6)}-${phoneNumber.slice(6, 10)}`;
-    }
-    return `(${phoneNumber.slice(0, 2)}) ${phoneNumber.slice(2, 3)} ${phoneNumber.slice(3, 7)}-${phoneNumber.slice(7, 11)}`;
-  };
-
-  const validateEmail = (email: string) => {
-    const re = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    if (!re.test(email)) return { valid: false, message: 'Por favor, insira um e-mail válido.' };
-    
-    // Removida restrição de e-mail corporativo para facilitar testes
-    return { valid: true, message: '' };
-  };
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    console.log('HeroForm: Iniciando envio...', formData);
-    
-    const emailValidation = validateEmail(formData.email);
-    if (!emailValidation.valid) {
-      setEmailError(emailValidation.message);
-      return;
-    }
-    setEmailError('');
-    
-    setIsSubmitting(true);
-
-    try {
-      const response = await fetch('/api/v1/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          nome: formData.nome,
-          email: formData.email,
-          telefone: formData.telefone,
-          empresa: formData.empresa,
-          volume: formData.volume,
-          source: 'Formulário Hero'
-        })
-      });
-
-      console.log('HeroForm: Status da resposta:', response.status);
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error('HeroForm: Erro na resposta:', errorData);
-        const detailMsg = errorData.details ? `\nDetalhes: ${JSON.stringify(errorData.details)}` : '';
-        alert(`${errorData.error}${detailMsg}`);
-        return;
-      }
-
-      console.log('HeroForm: Lead enviado com sucesso!');
-      alert('Obrigado pelo interesse! Em breve entraremos em contato.');
-      setFormData({
-        nome: '',
-        telefone: '',
-        email: '',
-        empresa: '',
-        volume: ''
-      });
-    } catch (err) {
-      console.error('HeroForm: Erro inesperado:', err);
-      alert('Ocorreu um erro ao enviar seus dados. Por favor, tente novamente.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
+const HeroCTA = () => {
   return (
-    <div className="bg-white p-6 md:p-8 rounded-3xl shadow-2xl border border-slate-100 relative z-10">
-      <div className="mb-6">
-        <h3 className="text-xl font-bold text-brand-deep">Solicite uma demonstração</h3>
-        <p className="text-slate-500 text-xs mt-1">Preencha os dados abaixo e entraremos em contato.</p>
+    <div className="bg-white p-8 md:p-12 rounded-3xl shadow-2xl border border-slate-100 relative z-10 text-center">
+      <div className="mb-8">
+        <h3 className="text-2xl md:text-3xl font-bold text-brand-deep mb-4">Pronto para transformar seu RH?</h3>
+        <p className="text-slate-600 text-sm md:text-base leading-relaxed">
+          Clique no botão abaixo para falar com um de nossos especialistas via WhatsApp e agendar sua demonstração personalizada.
+        </p>
       </div>
       
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1.5 ml-1">Nome</label>
-          <input 
-            required
-            type="text" 
-            placeholder="Seu nome completo"
-            className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-electric focus:ring-2 focus:ring-brand-electric/20 outline-none transition-all text-sm"
-            value={formData.nome}
-            onChange={(e) => setFormData({...formData, nome: e.target.value})}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1.5 ml-1">Telefone</label>
-            <input 
-              required
-              type="tel" 
-              placeholder="(00) 0 0000-0000"
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-electric focus:ring-2 focus:ring-brand-electric/20 outline-none transition-all text-sm"
-              value={formData.telefone}
-              onChange={(e) => setFormData({...formData, telefone: formatPhone(e.target.value)})}
-            />
-          </div>
-          <div>
-            <label className="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1.5 ml-1">E-mail</label>
-            <input 
-              required
-              type="email" 
-              placeholder="seu@empresa.com"
-              className={`w-full px-4 py-3 rounded-xl border ${emailError ? 'border-red-500 focus:ring-red-200' : 'border-slate-200 focus:border-brand-electric focus:ring-brand-electric/20'} outline-none transition-all text-sm`}
-              value={formData.email}
-              onChange={(e) => {
-                setFormData({...formData, email: e.target.value});
-                if (emailError) setEmailError('');
-              }}
-            />
-            {emailError && <p className="text-[10px] text-red-500 mt-1 ml-1 font-medium">{emailError}</p>}
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1.5 ml-1">Empresa</label>
-          <input 
-            required
-            type="text" 
-            placeholder="Nome da sua empresa"
-            className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-electric focus:ring-2 focus:ring-brand-electric/20 outline-none transition-all text-sm"
-            value={formData.empresa}
-            onChange={(e) => setFormData({...formData, empresa: e.target.value})}
-          />
-        </div>
-
-        <div>
-          <label className="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1.5 ml-1">Qual o volume de contratações mensais da sua empresa?</label>
-          <select 
-            required
-            className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-electric focus:ring-2 focus:ring-brand-electric/20 outline-none transition-all text-sm bg-white cursor-pointer"
-            value={formData.volume}
-            onChange={(e) => setFormData({...formData, volume: e.target.value})}
-          >
-            <option value="" disabled>Selecione uma opção</option>
-            <option value="até 5">até 5 contratações mensais</option>
-            <option value="6-20">de 6 - 20 contratações mensais</option>
-            <option value="21-40">de 21 - 40 contratações mensais</option>
-            <option value="acima de 40">acima de 40 contratações mensais</option>
-          </select>
-        </div>
-
-        <button 
-          type="submit"
-          disabled={isSubmitting}
-          className={`w-full bg-brand-cta text-brand-deep py-4 rounded-xl font-bold text-base transition-all shadow-xl shadow-brand-cta/20 flex items-center justify-center gap-3 mt-2 group ${isSubmitting ? 'opacity-70 cursor-not-allowed' : 'hover:bg-brand-cta-hover'}`}
-        >
-          {isSubmitting ? 'Enviando...' : 'SOLICITAR DEMONSTRAÇÃO'} <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-        </button>
-      </form>
+      <a 
+        id="btn-whatsapp-hero"
+        href={WHATSAPP_LINK}
+        target="_blank"
+        rel="noreferrer"
+        className="w-full bg-brand-cta text-brand-deep py-5 rounded-xl font-bold text-lg transition-all shadow-xl shadow-brand-cta/20 flex items-center justify-center gap-3 group hover:bg-brand-cta-hover hover:scale-[1.02] active:scale-[0.98]"
+      >
+        SOLICITAR DEMONSTRAÇÃO <ArrowRight size={22} className="group-hover:translate-x-1 transition-transform" />
+      </a>
+      
+      <p className="mt-6 text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+        Atendimento imediato via WhatsApp
+      </p>
     </div>
   );
 };
@@ -881,7 +732,7 @@ export default function App() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="relative"
           >
-            <HeroForm />
+            <HeroCTA />
           </motion.div>
         </div>
       </section>
@@ -1076,12 +927,15 @@ export default function App() {
 
           <div className="mt-20 text-center">
             <p className="text-slate-500 text-sm mb-8 italic">Liberadoapp emite certidões oficiais dos antecedentes criminais.</p>
-            <button 
-              onClick={scrollToForm}
+            <a 
+              id="btn-whatsapp-footer-cta"
+              href={WHATSAPP_LINK}
+              target="_blank"
+              rel="noreferrer"
               className="inline-flex items-center gap-2 bg-brand-electric text-white px-10 py-4 rounded-full font-bold hover:bg-brand-deep transition-all shadow-lg"
             >
               Fale com o Consultor <ArrowRight size={18} />
-            </button>
+            </a>
           </div>
         </div>
       </section>
